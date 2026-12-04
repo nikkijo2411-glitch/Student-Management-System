@@ -1,0 +1,263 @@
+{% if error %}
+    <p style="color:red;">{{ error }}</p>
+{% endif %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Attendance Management | StudentHub</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f4f7fc;
+            color: #26334d;
+            padding: 35px;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: auto;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        h1 {
+            font-size: 28px;
+            color: #172b4d;
+        }
+
+        .subtitle {
+            color: #8492a6;
+            margin-top: 8px;
+        }
+
+        .back {
+            text-decoration: none;
+            background: #e8efff;
+            color: #3157c8;
+            padding: 12px 18px;
+            border-radius: 9px;
+            font-weight: bold;
+        }
+
+        .card {
+            background: white;
+            padding: 28px;
+            border-radius: 15px;
+            margin-bottom: 25px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.04);
+        }
+
+        h2 {
+            font-size: 20px;
+            margin-bottom: 22px;
+            color: #172b4d;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #53627a;
+        }
+
+        select {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #dce3ef;
+            border-radius: 9px;
+            background: #fff;
+            font-size: 15px;
+            outline: none;
+        }
+
+        select:focus {
+            border-color: #4267e8;
+        }
+
+        button {
+            margin-top: 22px;
+            padding: 13px 24px;
+            border: none;
+            border-radius: 9px;
+            background: #4267e8;
+            color: white;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #3152c5;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 450px;
+        }
+
+        th, td {
+            padding: 16px;
+            text-align: left;
+            border-bottom: 1px solid #edf0f5;
+        }
+
+        th {
+            background: #f7f9fd;
+            color: #65738a;
+            font-size: 13px;
+        }
+
+        td {
+            font-size: 14px;
+        }
+
+        .present {
+            background: #e4f8ed;
+            color: #16834a;
+            padding: 7px 13px;
+            border-radius: 20px;
+            font-weight: bold;
+        }
+
+        .absent {
+            background: #ffe9e9;
+            color: #d33c3c;
+            padding: 7px 13px;
+            border-radius: 20px;
+            font-weight: bold;
+        }
+
+        .empty {
+            text-align: center;
+            color: #8995a8;
+            padding: 25px;
+        }
+
+        @media (max-width: 650px) {
+            body {
+                padding: 18px;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            h1 {
+                font-size: 23px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+<div class="container">
+
+    <div class="header">
+        <div>
+            <h1>Attendance Management</h1>
+            <p class="subtitle">Track and manage daily student attendance.</p>
+        </div>
+
+        <a href="{% url 'dashboard' %}" class="back">← Dashboard</a>
+    </div>
+
+    <div class="card">
+        <h2>Mark Student Attendance</h2>
+
+        <form method="POST">
+            {% csrf_token %}
+
+            <div class="form-grid">
+                <div>
+                    <label>Select Student</label>
+                    <select name="student" required>
+                        {% for student in students %}
+                            <option value="{{ student.id }}">
+                                {{ student.name }} - {{ student.roll_number }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div>
+                    <label>Attendance Status</label>
+                    <select name="status" required>
+                        <option value="Present">Present</option>
+                        <option value="Absent">Absent</option>
+                    </select>
+                </div>
+            </div>
+
+            <button type="submit">Save Attendance</button>
+        </form>
+    </div>
+
+    <div class="card">
+        <h2>Today's Attendance Records</h2>
+
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Student Name</th>
+                        <th>Roll Number</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for record in records %}
+                    <tr>
+                        <td>{{ record.student.name }}</td>
+                        <td>{{ record.student.roll_number }}</td>
+                        <td>
+                            {% if record.status == "Present" %}
+                                <span class="present">Present</span>
+                            {% else %}
+                                <span class="absent">Absent</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="3" class="empty">
+                            No attendance records yet.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+</body>
+</html>
