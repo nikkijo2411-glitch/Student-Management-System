@@ -7,7 +7,19 @@ A web-based Student Management System developed using Python and Django. This ap
 The Student Management System is designed to simplify student record management. It provides features to add, view, search, update, and delete student information.
 
 ## Features
+## Project Screenshots
 
+### Login Page
+![Login Page](screenshots/login.png)
+
+### Dashboard
+![Dashboard](screenshots/dashboard.png)
+
+### Add Student
+![Add Student](screenshots/add-student.png)
+
+### Student List
+![Student List](screenshots/student-list.png)
 - User Login and Authentication
 - Dashboard
 - Add New Students
